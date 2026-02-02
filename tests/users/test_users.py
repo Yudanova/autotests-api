@@ -25,15 +25,19 @@ from tools.fakers import fake
 @pytest.mark.users
 @pytest.mark.regression
 @allure.tag(AllureTag.USERS, AllureTag.REGRESSION)
-@allure.epic(AllureEpic.LMS)  # Added epic
-@allure.feature(AllureFeature.USERS)  # Added feature
-# Using enum
+@allure.epic(AllureEpic.LMS)  # Added epic Using enum
+@allure.feature(AllureFeature.USERS) # Added feature
+@allure.parent_suite(AllureEpic.LMS) # allure.parent_suite == allure.epic
+@allure.suite(AllureFeature.USERS) # allure.suite == allure.feature
+
+
 class TestUsers:
     @pytest.mark.parametrize("email", ["mail.ru", "gmail.com", "example.com"])
     @allure.tag(AllureTag.CREATE_ENTITY)  # Using enum
     @allure.story(AllureStory.CREATE_ENTITY)  # Added story
     @allure.severity(Severity.BLOCKER) # Added severity
     @allure.title("Create user") # user friendly title
+    @allure.sub_suite(AllureStory.CREATE_ENTITY) # allure.sub_suite == allure.story
     def test_create_user(self, email: str, public_users_client: PublicUsersClient):
         request = CreateUserRequestSchema(email=fake.email(domain=email))
         response = public_users_client.create_user_api(request)
@@ -48,6 +52,7 @@ class TestUsers:
     @allure.story(AllureStory.GET_ENTITY) # Added story
     @allure.severity(Severity.CRITICAL)   # Added severity
     @allure.title("Get user me")# using enum
+    @allure.sub_suite(AllureStory.GET_ENTITY)# allure.sub_suite == allure.story
     def test_get_user_me(
             self,
             function_user: UserFixture,

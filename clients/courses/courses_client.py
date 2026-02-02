@@ -1,4 +1,5 @@
 from httpx import Response
+import allure
 
 from clients.api_client import APIClient
 from clients.courses.courses_schema import GetCoursesQuerySchema, CreateCourseRequestSchema, UpdateCourseRequestSchema, \
@@ -11,6 +12,7 @@ class CoursesClient(APIClient):
     Client for interacting with /api/v1/courses
     """
 
+    @allure.step("Get courses list")  # Added allure step
     def get_courses_api(self, query: GetCoursesQuerySchema) -> Response:
         """
         Method for retrieving a list of courses.
@@ -20,6 +22,7 @@ class CoursesClient(APIClient):
         """
         return self.get("/api/v1/courses", params=query.model_dump(by_alias=True))
 
+    @allure.step("Get course by id {course_id}")  # Added allure step
     def get_course_api(self, course_id: str) -> Response:
         """
         Method for retrieving a list of courses.
@@ -29,6 +32,7 @@ class CoursesClient(APIClient):
         """
         return self.get(f"/api/v1/courses/{course_id}")
 
+    @allure.step("Create course")  # Added allure step
     def create_course_api(self, request: CreateCourseRequestSchema) -> Response:
         """
         Method for creating a course.
@@ -39,6 +43,7 @@ class CoursesClient(APIClient):
         """
         return self.post("/api/v1/courses", json=request.model_dump(by_alias=True))
 
+    @allure.step("Update course by id {course_id}")  # Added allure step
     def update_course_api(self, course_id: str, request: UpdateCourseRequestSchema) -> Response:
         """
         МMethod for updating a course.
@@ -52,6 +57,7 @@ class CoursesClient(APIClient):
             json=request.model_dump(by_alias=True)
         )
 
+    @allure.step("Delete course by id {course_id}")  # Added allure step
     def delete_course_api(self, course_id: str) -> Response:
         """
         Method for deleting a course.
@@ -75,6 +81,8 @@ def get_courses_client(user: AuthenticationUserSchema) -> CoursesClient:
     return CoursesClient(client=get_private_http_client(user))
 
 
+# python -m pytest -m "regression" --alluredir=./allure-results
+# allure serve ./allure-results
 
 
 # from typing import TypedDict

@@ -4,8 +4,9 @@ from clients.courses.courses_schema import CourseSchema, UpdateCourseRequestSche
 from tools.assertions.base import assert_equal, assert_length
 from tools.assertions.files import assert_file
 from tools.assertions.users import assert_user
+import allure
 
-
+@allure.step("Check course")  # Added allure step
 def assert_course(actual: CourseSchema, expected: CourseSchema):
     """
     Verifies that the actual course data matches the expected values.
@@ -25,6 +26,7 @@ def assert_course(actual: CourseSchema, expected: CourseSchema):
     assert_file(actual.preview_file, expected.preview_file)
     assert_user(actual.created_by_user, expected.created_by_user)
 
+@allure.step("Check create course response")  # Added allure step
 def assert_create_course_response(
         request: CreateCourseRequestSchema,
         response: CreateCourseResponseSchema
@@ -55,6 +57,7 @@ def assert_create_course_response(
         "created_by_user_id"
     )
 
+@allure.step("Check get courses response")  # Added allure step
 def assert_get_courses_response(
         get_courses_response: GetCoursesResponseSchema,
         create_course_responses: list[CreateCourseResponseSchema]
@@ -72,6 +75,7 @@ def assert_get_courses_response(
     for index, create_course_response in enumerate(create_course_responses):
         assert_course(get_courses_response.courses[index], create_course_response.course)
 
+@allure.step("Check update course response")  # Added allure step
 def assert_update_course_response(
         request: UpdateCourseRequestSchema,
         response: UpdateCourseResponseSchema

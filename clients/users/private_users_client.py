@@ -3,13 +3,14 @@ from httpx import Response
 from clients.api_client import APIClient
 from clients.private_http_builder import get_private_http_client, AuthenticationUserSchema
 from clients.users.users_schema import UpdateUserRequestSchema, GetUserResponseSchema
-
+import allure
 
 class PrivateUsersClient(APIClient):
     """
     Client for interacting with /api/v1/users
     """
 
+    @allure.step("Get user me")  # Added allure step
     def get_user_me_api(self) -> Response:
         """
         Method for retrieving the current user.
@@ -18,6 +19,7 @@ class PrivateUsersClient(APIClient):
         """
         return self.get("/api/v1/users/me")
 
+    @allure.step("Get user by id {user_id}") # Added allure step
     def get_user_api(self, user_id: str) -> Response:
         """
         Method for retrieving a user by ID.
@@ -27,6 +29,7 @@ class PrivateUsersClient(APIClient):
         """
         return self.get(f"/api/v1/users/{user_id}")
 
+    @allure.step("Update user by id {user_id}")  # Added allure step
     def update_user_api(self, user_id: str, request: UpdateUserRequestSchema) -> Response:
         """
         Method for updating a user by ID.
@@ -37,6 +40,7 @@ class PrivateUsersClient(APIClient):
         """
         return self.patch(f"/api/v1/users/{user_id}", json=request.model_dump(by_alias=True))
 
+    @allure.step("Delete user by id {user_id}")  # Added allure step
     def delete_user_api(self, user_id: str) -> Response:
         """
         Method for deleting a user by ID.

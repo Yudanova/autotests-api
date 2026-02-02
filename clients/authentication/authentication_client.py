@@ -1,6 +1,7 @@
 from typing import TypedDict
 
 from httpx import Response
+import allure
 
 from clients.api_client import APIClient
 from clients.public_http_builder import get_public_http_client
@@ -15,6 +16,7 @@ class AuthenticationClient(APIClient):
     """
 
     # Now we use a Pydantic model for type annotation
+    @allure.step("Authenticate user")  # Added allure step
     def login_api(self, request: LoginRequestSchema) -> Response:
         """
         Method performs user authentication.
@@ -29,6 +31,7 @@ class AuthenticationClient(APIClient):
         )
 
     # Now we use a Pydantic model for type annotation
+    @allure.step("Refresh authentication token")  # Added allure step
     def refresh_api(self, request: RefreshRequestSchema) -> Response:
         """
         Method refreshes the authorization token.

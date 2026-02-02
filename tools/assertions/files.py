@@ -1,4 +1,5 @@
 import httpx
+import allure
 
 from clients.errors_schema import ValidationErrorResponseSchema, ValidationErrorSchema, InternalErrorResponseSchema
 from clients.files.files_schema import CreateFileResponseSchema, CreateFileRequestSchema, GetFileResponseSchema
@@ -7,7 +8,7 @@ from tools.assertions.errors import assert_validation_error_response,assert_inte
 from clients.files.files_schema import FileSchema
 
 
-
+@allure.step("Check create file response")  # Added allure step
 def assert_create_file_response(request: CreateFileRequestSchema, response: CreateFileResponseSchema):
     """
     Checks that the file creation response matches the request.
@@ -35,7 +36,7 @@ def assert_file_is_accessible(url: str):
     response = httpx.get(url)
     assert response.status_code == 200, f"The file is not available at the URL.: {url}"
 
-
+@allure.step("Check file")  # Added allure step
 def assert_file(actual: FileSchema, expected: FileSchema):
     """
     Checks that the actual file data matches the expected data.
@@ -49,7 +50,7 @@ def assert_file(actual: FileSchema, expected: FileSchema):
     assert_equal(actual.filename, expected.filename, "filename")
     assert_equal(actual.directory, expected.directory, "directory")
 
-
+@allure.step("Check get file response")  # Added allure step
 def assert_get_file_response(
         get_file_response: GetFileResponseSchema,
         create_file_response: CreateFileResponseSchema
@@ -63,6 +64,7 @@ def assert_get_file_response(
     """
     assert_file(get_file_response.file, create_file_response.file)
 
+@allure.step("Check create file with empty filename response")  # Added allure step
 def assert_create_file_with_empty_filename_response(actual: ValidationErrorResponseSchema):
     """
     Verifies that the response for creating a file with an empty filename
@@ -88,7 +90,7 @@ def assert_create_file_with_empty_filename_response(actual: ValidationErrorRespo
 
     assert_validation_error_response(actual, expected)
 
-
+@allure.step("Check create file with empty directory response")  # Added allure step
 def assert_create_file_with_empty_directory_response(actual: ValidationErrorResponseSchema):
     """
     Verifies that the response for creating a file with an empty directory value
@@ -113,13 +115,14 @@ def assert_create_file_with_empty_directory_response(actual: ValidationErrorResp
     )
     assert_validation_error_response(actual, expected)
 
+@allure.step("Check file not found response")  # Добавили allure шаг
 def assert_file_not_found_response(actual: InternalErrorResponseSchema):
     expected = InternalErrorResponseSchema(details="File not found")
     assert_internal_error_response(actual, expected)
 
 
 
-
+@allure.step("Check get file with incorrect file id response")  # Added allure step
 def assert_get_file_with_incorrect_file_id_response(actual: ValidationErrorResponseSchema):
     """
     Verifies that the response for getting a file with an incorrect file_id

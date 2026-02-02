@@ -1,10 +1,10 @@
 from clients.errors_schema import ValidationErrorSchema, ValidationErrorResponseSchema,InternalErrorResponseSchema
 from tools.assertions.base import assert_equal, assert_length
+import allure
 
 
 
-
-
+@allure.step("Check validation error")  # Added allure step
 def assert_validation_error(actual: ValidationErrorSchema, expected: ValidationErrorSchema):
     """
     Verifies that a validation error object matches the expected value.
@@ -23,6 +23,7 @@ def assert_validation_error(actual: ValidationErrorSchema, expected: ValidationE
     assert_equal(actual.location, expected.location, "location")
 
 
+@allure.step("Check validation error response")  # Added allure step
 def assert_validation_error_response(
     actual: ValidationErrorResponseSchema,
     expected: ValidationErrorResponseSchema
@@ -43,8 +44,12 @@ def assert_validation_error_response(
     for index, detail in enumerate(expected.details):
         assert_validation_error(actual.details[index], detail)
 
+@allure.step("Check internal error response")  # Added allure step
 def assert_internal_error_response(
         actual: InternalErrorResponseSchema,
         expected: InternalErrorResponseSchema
 ):
     assert_equal(actual.details, expected.details, "details")
+
+
+# python -m pytest -m "regression" --alluredir=./allure-results

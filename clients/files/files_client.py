@@ -2,13 +2,14 @@ from httpx import Response
 from clients.api_client import APIClient
 from clients.private_http_builder import get_private_http_client, AuthenticationUserSchema
 from clients.files.files_schema import CreateFileRequestSchema, CreateFileResponseSchema
-
+import allure
 
 class FilesClient(APIClient):
     """
     Client for interacting with /api/v1/files
     """
 
+    @allure.step("Get file by id {file_id}")  # Added allure step
     def get_file_api(self, file_id: str) -> Response:
         """
         Method for retrieving a file.
@@ -18,6 +19,7 @@ class FilesClient(APIClient):
         """
         return self.get(f"/api/v1/files/{file_id}")
 
+    @allure.step("Create file")  # Added allure step
     def create_file_api(self, request: CreateFileRequestSchema) -> Response:
         """
         Method for creating a file.
@@ -55,7 +57,7 @@ class FilesClient(APIClient):
     #             data=data,
     #             files=files
     #         )
-
+    @allure.step("Delete file by id {file_id}")  # # Added allure step
     def delete_file_api(self, file_id: str) -> Response:
         """
         Method for deleting a file.
