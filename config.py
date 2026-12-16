@@ -1,4 +1,6 @@
-from pydantic import BaseModel, HttpUrl, FilePath
+from typing import Self
+
+from pydantic import BaseModel, HttpUrl, FilePath, DirectoryPath
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,7 +17,6 @@ class TestDataConfig(BaseModel):
     image_png_file: FilePath
 
 
-
 class Settings(BaseSettings):
     """
     Application settings loaded from environment variables.
@@ -27,20 +28,29 @@ class Settings(BaseSettings):
     Attributes:
         test_data (TestDataConfig): Configuration related to test data.
         http_client (HTTPClientConfig): Configuration for the HTTP client.
+        allure_results_dir (DirectoryPath): Directory path for storing Allure test results.
     """
 
     model_config = SettingsConfigDict(
-        env_file=".env",              # Specifies which file to read settings from/ if by default .env.local - env_file=f".env.{os.getenv('ENV', 'local')}"
-
-        env_file_encoding="utf-8",    # Specifies the encoding of the file
-        env_nested_delimiter=".",     # Specifies the delimiter for nested environment variables
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_nested_delimiter=".",
     )
 
     test_data: TestDataConfig
     http_client: HTTPClientConfig
+    allure_results_dir: DirectoryPath  # Added a new field
 
+    # Added an initialize method
 
+    @classmethod
+    def initialize(cls) -> Self:
+        """Initialize settings and ensure the Allure results directory exists."""
+        allure_results_dir = DirectoryPath("./allure-results")
+        allure_results_dir.mkdir(exist_ok=True)
 
-# print(Settings())
-settings = Settings()  # Initialize settings
+        # Pass allure_results_dir to the settings initialization
+        return cls(allure_results_dir=allure_results_dir)
 
+# # call the initialize method
+settings = Settings.initialize()
