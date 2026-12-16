@@ -1,30 +1,26 @@
-from httpx import Response
 import allure
+from httpx import Response
 
 from clients.api_client import APIClient
 from clients.public_http_builder import get_public_http_client
 from clients.users.users_schema import CreateUserResponseSchema, CreateUserRequestSchema
+from tools.routes import APIRoutes
 
 
 class PublicUsersClient(APIClient):
     """
-    Client for interacting with /api/v1/users
+    Client for interacting with /api/v1/users.
     """
 
-    @allure.step("Create user")  # Added allure step
+    @allure.step("Create user")
     def create_user_api(self, request: CreateUserRequestSchema) -> Response:
         """
-        1) Replacing TypedDict models with Pydantic.
-        2) We use model_dump(by_alias=True) to serialize the request.
-        3) We use  to parse the response. This is a safe way to load a JSON response,
-        preventing errors when working with raw data.
+        Method for creating a new user.
 
-        Method for creating a user.
-
-        :param request: Dictionary with email, password, lastName, firstName, middleName.
-        :return: Server response as an httpx.Response object
+        :param request: Request payload containing email, password, lastName, firstName, and middleName.
+        :return: Server response as an httpx.Response object.
         """
-        return self.post("/api/v1/users", json=request.model_dump(by_alias=True))
+        return self.post(APIRoutes.USERS, json=request.model_dump(by_alias=True))
 
     def create_user(self, request: CreateUserRequestSchema) -> CreateUserResponseSchema:
         response = self.create_user_api(request)
@@ -33,7 +29,7 @@ class PublicUsersClient(APIClient):
 
 def get_public_users_client() -> PublicUsersClient:
     """
-    Function creates an instance of PublicUsersClient with a preconfigured HTTP client.
+    Creates an instance of PublicUsersClient with a preconfigured HTTP client.
 
     :return: A ready-to-use PublicUsersClient instance.
     """
