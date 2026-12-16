@@ -1,15 +1,25 @@
+import allure
 from clients.authentication.authentication_schema import LoginResponseSchema
 from tools.assertions.base import assert_equal, assert_is_true
-import allure
+from tools.logger import get_logger  # Import logger factory function
 
-@allure.step("Check login response")  # Added allure step
+# Initialize logger instance for authentication assertions
+logger = get_logger("AUTHENTICATION_ASSERTIONS")
+
+
+@allure.step("Check login response")
 def assert_login_response(response: LoginResponseSchema):
     """
-    Verifies the correctness of the response upon successful authentication.
+    Verify that the authentication login response contains valid tokens.
 
-    :param response: The response object containing authorization tokens.
-    :raises AssertionError: If any of the conditions are not met.
+    :param response: API response object containing authentication tokens.
+    :raises AssertionError: If any validation condition fails.
     """
+    # Log the start of the assertion
+    logger.info("Check login response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(response.token.token_type, "bearer", "token_type")
     assert_is_true(response.token.access_token, "access_token")
     assert_is_true(response.token.refresh_token, "refresh_token")

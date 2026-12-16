@@ -1,10 +1,17 @@
-
-from clients.courses.courses_schema import CourseSchema, UpdateCourseRequestSchema, UpdateCourseResponseSchema, \
-    GetCoursesResponseSchema, CreateCourseResponseSchema, CreateCourseRequestSchema
+import allure
+from clients.courses.courses_schema import (
+    CourseSchema,
+    UpdateCourseRequestSchema,
+    UpdateCourseResponseSchema,
+    GetCoursesResponseSchema,
+    CreateCourseResponseSchema,
+    CreateCourseRequestSchema,
+)
 from tools.assertions.base import assert_equal, assert_length
 from tools.assertions.files import assert_file
 from tools.assertions.users import assert_user
-import allure
+from tools.logger import get_logger  # Import logger factory function
+logger = get_logger("COURSES_ASSERTIONS")  # Initialize logger instance for course assertions
 
 @allure.step("Check course")  # Added allure step
 def assert_course(actual: CourseSchema, expected: CourseSchema):
@@ -15,6 +22,11 @@ def assert_course(actual: CourseSchema, expected: CourseSchema):
     :param expected: The expected course data.
     :raises AssertionError: If any field does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check course")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(actual.id, expected.id, "id")
     assert_equal(actual.title, expected.title, "title")
     assert_equal(actual.max_score, expected.max_score, "max_score")
@@ -41,6 +53,11 @@ def assert_create_course_response(
    Raises:
         AssertionError: If any field does not match the expected value.
     """
+    # Log the start of the assertion
+    logger.info("Check create course response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(response.course.title, request.title, "title")
     assert_equal(response.course.max_score, request.max_score, "max_score")
     assert_equal(response.course.min_score, request.min_score, "min_score")
@@ -70,6 +87,11 @@ def assert_get_courses_response(
     :param create_course_responses: A list of API responses from course creation.
     :raises AssertionError: If any course data does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check get courses response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_length(get_courses_response.courses, create_course_responses, "courses")
 
     for index, create_course_response in enumerate(create_course_responses):
@@ -87,6 +109,11 @@ def assert_update_course_response(
     :param response: The API response containing the updated course data.
     :raises AssertionError: If any field does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check update course response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(response.course.title, request.title, "title")
     assert_equal(response.course.max_score, request.max_score, "max_score")
     assert_equal(response.course.min_score, request.min_score, "min_score")

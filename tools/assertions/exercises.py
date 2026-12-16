@@ -1,10 +1,18 @@
+import allure
 from clients.errors_schema import InternalErrorResponseSchema
-from clients.exercises.exercises_schema import ExerciseSchema, CreateExerciseRequestSchema, \
-    CreateExerciseResponseSchema, GetExerciseResponseSchema, UpdateExerciseRequestSchema, UpdateExerciseResponseSchema, \
-    GetExercisesResponseSchema
+from clients.exercises.exercises_schema import (
+    ExerciseSchema,
+    CreateExerciseRequestSchema,
+    CreateExerciseResponseSchema,
+    GetExerciseResponseSchema,
+    UpdateExerciseRequestSchema,
+    UpdateExerciseResponseSchema,
+    GetExercisesResponseSchema,
+)
 from tools.assertions.base import assert_equal, assert_length
 from tools.assertions.errors import assert_internal_error_response
-import allure
+from tools.logger import get_logger  # Import logger factory function
+logger = get_logger("EXERCISES_ASSERTIONS")  # Initialize logger instance for exercise assertions
 
 @allure.step("Check create exercise response")
 def assert_create_exercise_response(
@@ -21,6 +29,8 @@ def assert_create_exercise_response(
     Raises:
         AssertionError: If any field does not match the expected value.
     """
+    # Log the start of the assertion
+    logger.info("Check create exercise response")
 
     assert_equal(response.exercise.title, request.title, "title")
     assert_equal(response.exercise.course_id, request.course_id, "course_id")
@@ -43,6 +53,9 @@ def assert_update_exercise_response(
         :param response: The API response containing the updated exercise data.
         :raises AssertionError: If any field does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check update exercise response")
+
     assert_equal(response.exercise.title, request.title, "title")
     assert_equal(response.exercise.max_score, request.max_score, "max_score")
     assert_equal(response.exercise.min_score, request.min_score, "min_score")
@@ -63,6 +76,9 @@ def assert_exercise(actual: ExerciseSchema, expected: ExerciseSchema):
     Raises:
         AssertionError: If any field does not match the expected value.
     """
+    # Log the start of the assertion
+    logger.info("Check exercise")
+
     assert_equal(actual.id, expected.id, "id")
     assert_equal(actual.title, expected.title, "title")
     assert_equal(actual.course_id, expected.course_id, "course_id")
@@ -88,6 +104,9 @@ def assert_get_exercise_response(
     Raises:
         AssertionError: If any exercise data does not match the expected values.
     """
+    # Log the start of the assertion
+    logger.info("Check get exercise response")
+
     assert_exercise(get_exercise_response.exercise, create_exercise_response.exercise)
 
 @allure.step("Check exercise not found response")
@@ -104,6 +123,9 @@ def assert_exercise_not_found_response (actual: InternalErrorResponseSchema
         AssertionError: If the actual response does not match the expected
             "Exercise not found" error.
     """
+    # Log the start of the assertion
+    logger.info("Check exercise not found response")
+
     expected = InternalErrorResponseSchema(details="Exercise not found")
     assert_internal_error_response(actual, expected)
 
@@ -121,6 +143,9 @@ def assert_get_exercises_response(
     Raises:
           AssertionError: If the task data does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check get exercises list response")
+
     assert_length(get_exercises_response.exercises, create_exercise_responses, "exercises")
     for index, create_exercise_response in enumerate(create_exercise_responses):
         assert_exercise(get_exercises_response.exercises[index], create_exercise_response.exercise)

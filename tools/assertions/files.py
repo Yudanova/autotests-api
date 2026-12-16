@@ -1,24 +1,36 @@
 import httpx
 import allure
-
 from clients.errors_schema import ValidationErrorResponseSchema, ValidationErrorSchema, InternalErrorResponseSchema
-from clients.files.files_schema import CreateFileResponseSchema, CreateFileRequestSchema, GetFileResponseSchema
+from clients.files.files_schema import (
+    CreateFileResponseSchema,
+    CreateFileRequestSchema,
+    FileSchema,
+    GetFileResponseSchema,
+)
+from config import settings
 from tools.assertions.base import assert_equal
-from tools.assertions.errors import assert_validation_error_response,assert_internal_error_response
-from clients.files.files_schema import FileSchema
+from tools.assertions.errors import assert_validation_error_response, assert_internal_error_response
+from tools.logger import get_logger  # Import logger factory function
+
+logger = get_logger("FILES_ASSERTIONS")  # Initialize logger instance for file assertions
 
 
-@allure.step("Check create file response")  # Added allure step
+@allure.step("Check create file response")
 def assert_create_file_response(request: CreateFileRequestSchema, response: CreateFileResponseSchema):
     """
-    Checks that the file creation response matches the request.
+    Verify that the create file API response matches the request payload.
 
-    :param request: The original file creation request.
-    :param response: The API response with the file data.
-    :raises AssertionError: If at least one field does not match.
+    :param request: Original file creation request payload.
+    :param response: API response containing created file metadata.
+    :raises AssertionError: If any field does not match.
     """
-    # Generating the expected link to the downloaded file
-    expected_url = f"http://localhost:8000/static/{request.directory}/{request.filename}"
+    # Log the start of the assertion
+    logger.info("Check create file response")
+
+    # Keep the rest of the implementation unchanged
+
+    # Use the host value from the settings
+    expected_url = f"{settings.http_client.client_url}static/{request.directory}/{request.filename}"
 
     assert_equal(str(response.file.url), expected_url, "url")
     assert_equal(response.file.filename, request.filename, "filename")
@@ -36,32 +48,41 @@ def assert_file_is_accessible(url: str):
     response = httpx.get(url)
     assert response.status_code == 200, f"The file is not available at the URL.: {url}"
 
-@allure.step("Check file")  # Added allure step
+@allure.step("Check file")
 def assert_file(actual: FileSchema, expected: FileSchema):
     """
-    Checks that the actual file data matches the expected data.
+    Verify that actual file metadata matches the expected file data.
 
-    :param actual: The actual file data.
-    :param expected: The expected file data.
-    :raises AssertionError: If at least one field does not match.
+    :param actual: Actual file metadata object.
+    :param expected: Expected file metadata object.
+    :raises AssertionError: If any field does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check file")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(actual.id, expected.id, "id")
     assert_equal(actual.url, expected.url, "url")
     assert_equal(actual.filename, expected.filename, "filename")
     assert_equal(actual.directory, expected.directory, "directory")
 
-@allure.step("Check get file response")  # Added allure step
+@allure.step("Check get file response") # added allure step
 def assert_get_file_response(
         get_file_response: GetFileResponseSchema,
-        create_file_response: CreateFileResponseSchema
-):
+        create_file_response: CreateFileResponseSchema):
     """
-    Checks that the response for retrieving a file matches the response for creating it.
+    Verify that the get file API response matches the create file response.
 
-    :param get_file_response: The API response when requesting file data.
-    :param create_file_response: The API response when creating a file.
-    :raises AssertionError: If the file data does not match.
+    :param get_file_response: API response from the get file endpoint.
+    :param create_file_response: API response from the create file endpoint.
+    :raises AssertionError: If file metadata does not match.
     """
+    # Log the start of the assertion
+    logger.info("Check get file response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_file(get_file_response.file, create_file_response.file)
 
 @allure.step("Check create file with empty filename response")  # Added allure step
@@ -76,6 +97,11 @@ def assert_create_file_with_empty_filename_response(actual: ValidationErrorRespo
     Raises:
         AssertionError: If the actual response does not match the expected one.
     """
+    # Log the start of the assertion
+    logger.info("Check create file with empty filename response")
+
+    # Keep the rest of the implementation unchanged
+
     expected = ValidationErrorResponseSchema(
         details=[
             ValidationErrorSchema(
@@ -102,6 +128,11 @@ def assert_create_file_with_empty_directory_response(actual: ValidationErrorResp
     Raises:
         AssertionError: If the actual response does not match the expected one.
     """
+    # Log the start of the assertion
+    logger.info("Check create file with empty directory response")
+
+    # Keep the rest of the implementation unchanged
+
     expected = ValidationErrorResponseSchema(
         details=[
             ValidationErrorSchema(
@@ -117,6 +148,16 @@ def assert_create_file_with_empty_directory_response(actual: ValidationErrorResp
 
 @allure.step("Check file not found response")  # Добавили allure шаг
 def assert_file_not_found_response(actual: InternalErrorResponseSchema):
+    """
+        Verify the error response when the requested file is not found on the server.
+
+        :param actual: Actual API error response.
+        :raises AssertionError: If the response does not match the expected "File not found" error.
+        """
+    # Log the start of the assertion
+    logger.info("Check file not found response")
+
+    # Keep the rest of the implementation unchanged
     expected = InternalErrorResponseSchema(details="File not found")
     assert_internal_error_response(actual, expected)
 
@@ -132,8 +173,13 @@ def assert_get_file_with_incorrect_file_id_response(actual: ValidationErrorRespo
         actual (ValidationErrorResponseSchema): The API response with a validation error.
 
     Raises:
-        AssertionError: If the actual response does not match the expected one.
+        AssertionError: If the actual response does not match the expected error.
     """
+    # Log the start of the assertion
+    logger.info("Check get file with incorrect file id response")
+
+    # Keep the rest of the implementation unchanged
+
     expected = ValidationErrorResponseSchema(
         details=[
             ValidationErrorSchema(

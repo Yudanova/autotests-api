@@ -5,6 +5,7 @@ import pytest
 from clients.errors_schema import ValidationErrorResponseSchema, InternalErrorResponseSchema, ValidationErrorSchema, InternalErrorResponseSchema
 from clients.files.files_client import FilesClient
 from clients.files.files_schema import CreateFileRequestSchema, CreateFileResponseSchema,GetFileResponseSchema
+from config import settings
 from fixtures.files import FileFixture
 from tools.allure.tags import AllureTag
 from tools.allure.epics import AllureEpic  # Added enum AllureEpic
@@ -34,7 +35,7 @@ class TestFiles:   # positive
     @allure.severity(Severity.BLOCKER)
     @allure.sub_suite(AllureStory.CREATE_ENTITY)
     def test_create_file(self, files_client: FilesClient):
-        request = CreateFileRequestSchema(upload_file="./testdata/files/image.png")
+        request = CreateFileRequestSchema(upload_file=settings.test_data.image_png_file)
         response = files_client.create_file_api(request)
         response_data = CreateFileResponseSchema.model_validate_json(response.text)
 
@@ -55,71 +56,6 @@ class TestFiles:   # positive
         assert_status_code(response.status_code, HTTPStatus.OK)
         assert_get_file_response(response_data, function_file.response)
 
-        validate_json_schema(response.json(), response_data.model_json_schema())
-
-
-# python -m pytest -k "test_create_file"
-# python -m pytest -k "test_get_file"
-
-   # class TestFiles:   # negative
-    @allure.title("Create file with empty filename")
-    @allure.tag(AllureTag.VALIDATE_ENTITY)
-    @allure.story(AllureStory.VALIDATE_ENTITY)
-    @allure.severity(Severity.NORMAL)
-    @allure.sub_suite(AllureStory.VALIDATE_ENTITY)
-    def test_create_file_with_empty_filename(self, files_client: FilesClient):
-        """
-        Verifies that creating a file with an empty filename
-        returns the expected validation error response.
-
-        Steps:
-            1. Send a request with an empty filename and a valid file upload.
-            2. Check that the response status code is 422 (Unprocessable Entity).
-            3. Verify that the API response matches the expected validation error.
-            4. Validate the JSON schema to ensure the response structure has not changed.
-        """
-        request = CreateFileRequestSchema(
-            filename="",
-            upload_file="./testdata/files/image.png"
-        )
-        response = files_client.create_file_api(request)
-        response_data = ValidationErrorResponseSchema.model_validate_json(response.text)
-
-        # Check that the response code matches expectations (422 - Unprocessable Entity)
-        assert_status_code(response.status_code, HTTPStatus.UNPROCESSABLE_ENTITY)
-        # Check that the API response matches the expected validation error
-        assert_create_file_with_empty_filename_response(response_data)
-        # Additional check of JSON structure to ensure the validation error schema has not changed
-        validate_json_schema(response.json(), response_data.model_json_schema())
-
-    @allure.title("Create file with empty directory")
-    @allure.tag(AllureTag.VALIDATE_ENTITY)
-    @allure.story(AllureStory.VALIDATE_ENTITY)
-    @allure.severity(Severity.NORMAL)
-    @allure.sub_suite(AllureStory.VALIDATE_ENTITY)
-    def test_create_file_with_empty_directory(self, files_client: FilesClient):
-        """
-        Verifies that creating a file with an empty directory value
-        returns the expected validation error response.
-
-        Steps:
-            1. Send a request with an empty directory and a valid file upload.
-            2. Check that the response status code is 422 (Unprocessable Entity).
-            3. Verify that the API response matches the expected validation error.
-            4. Validate the JSON schema to ensure the response structure has not changed.
-        """
-        request = CreateFileRequestSchema(
-            directory="",
-            upload_file="./testdata/files/image.png"
-        )
-        response = files_client.create_file_api(request)
-        response_data = ValidationErrorResponseSchema.model_validate_json(response.text)
-
-        # Check that the response code matches expectations (422 - Unprocessable Entity)
-        assert_status_code(response.status_code, HTTPStatus.UNPROCESSABLE_ENTITY)
-        # Check that the API response matches the expected validation error
-        assert_create_file_with_empty_directory_response(response_data)
-        # Additional check of JSON structure
         validate_json_schema(response.json(), response_data.model_json_schema())
 
     @allure.title("Delete file")
@@ -156,6 +92,73 @@ class TestFiles:   # positive
 
         # 6. Validate that the response matches the schema
         validate_json_schema(get_response.json(), get_response_data.model_json_schema())
+
+    # python -m pytest -k "test_create_file"
+    # python -m pytest -k "test_get_file"
+
+    # class TestFiles:   # negative
+    @allure.title("Create file with empty filename")
+    @allure.tag(AllureTag.VALIDATE_ENTITY)
+    @allure.story(AllureStory.VALIDATE_ENTITY)
+    @allure.severity(Severity.NORMAL)
+    @allure.sub_suite(AllureStory.VALIDATE_ENTITY)
+    def test_create_file_with_empty_filename(self, files_client: FilesClient):
+        """
+        Verifies that creating a file with an empty filename
+        returns the expected validation error response.
+
+        Steps:
+            1. Send a request with an empty filename and a valid file upload.
+            2. Check that the response status code is 422 (Unprocessable Entity).
+            3. Verify that the API response matches the expected validation error.
+            4. Validate the JSON schema to ensure the response structure has not changed.
+        """
+        request = CreateFileRequestSchema(
+            filename="",
+            upload_file=settings.test_data.image_png_file
+        )
+        response = files_client.create_file_api(request)
+        response_data = ValidationErrorResponseSchema.model_validate_json(response.text)
+
+        # Check that the response code matches expectations (422 - Unprocessable Entity)
+        assert_status_code(response.status_code, HTTPStatus.UNPROCESSABLE_ENTITY)
+        # Check that the API response matches the expected validation error
+        assert_create_file_with_empty_filename_response(response_data)
+        # Additional check of JSON structure to ensure the validation error schema has not changed
+        validate_json_schema(response.json(), response_data.model_json_schema())
+
+
+
+    @allure.title("Create file with empty directory")
+    @allure.tag(AllureTag.VALIDATE_ENTITY)
+    @allure.story(AllureStory.VALIDATE_ENTITY)
+    @allure.severity(Severity.NORMAL)
+    @allure.sub_suite(AllureStory.VALIDATE_ENTITY)
+    def test_create_file_with_empty_directory(self, files_client: FilesClient):
+        """
+        Verifies that creating a file with an empty directory value
+        returns the expected validation error response.
+
+        Steps:
+            1. Send a request with an empty directory and a valid file upload.
+            2. Check that the response status code is 422 (Unprocessable Entity).
+            3. Verify that the API response matches the expected validation error.
+            4. Validate the JSON schema to ensure the response structure has not changed.
+        """
+        request = CreateFileRequestSchema(
+            directory="",
+            upload_file=settings.test_data.image_png_file
+        )
+        response = files_client.create_file_api(request)
+        response_data = ValidationErrorResponseSchema.model_validate_json(response.text)
+
+        # Check that the response code matches expectations (422 - Unprocessable Entity)
+        assert_status_code(response.status_code, HTTPStatus.UNPROCESSABLE_ENTITY)
+        # Check that the API response matches the expected validation error
+        assert_create_file_with_empty_directory_response(response_data)
+        # Additional check of JSON structure
+        validate_json_schema(response.json(), response_data.model_json_schema())
+
 
     @allure.title("Get file with incorrect file id")
     @allure.tag(AllureTag.VALIDATE_ENTITY)

@@ -23,40 +23,15 @@ class FilesClient(APIClient):
     def create_file_api(self, request: CreateFileRequestSchema) -> Response:
         """
         Method for creating a file.
+        :param request: Dictionary с filename, directory, upload_file.
+        :return: Server Response as object httpx.Response
         """
-        # If filename is empty - use safety name for multipart
-        multipart_filename = request.filename if request.filename else "upload.png"
+        return self.post(
+            "/api/v1/files",
+            data=request.model_dump(by_alias=True, exclude={'upload_file'}),
+            files={"upload_file": request.upload_file.read_bytes()}
+        )
 
-        with open(request.upload_file, "rb") as f:
-            files = {"upload_file": (multipart_filename, f, "image/png")}
-            data = {
-                "filename": request.filename,
-                "directory": request.directory
-            }
-            return self.post(
-                url="/api/v1/files",
-                data=data,
-                files=files
-            )
-
-    # def create_file_api(self, request: CreateFileRequestSchema) -> Response:
-    #     """
-    #     Method for creating a file.
-    #
-    #     :param request: Pydantic schema containing filename, directory, upload_file.
-    #     :return: Server response as an httpx.Response object
-    #     """
-    #     with open(request.upload_file, "rb") as f:
-    #         files = {"upload_file": (request.filename, f, "image/png")}
-    #         data = {
-    #             "filename": request.filename,
-    #             "directory": request.directory
-    #         }
-    #         return self.post(
-    #             url="/api/v1/files",
-    #             data=data,
-    #             files=files
-    #         )
     @allure.step("Delete file by id {file_id}")  # # Added allure step
     def delete_file_api(self, file_id: str) -> Response:
         """
@@ -75,7 +50,8 @@ class FilesClient(APIClient):
         :return: Pydantic response schema with file data.
         """
         response = self.create_file_api(request)
-        return CreateFileResponseSchema(**response.json())
+        return CreateFileResponseSchema.model_validate_json(response.text)
+        #return CreateFileResponseSchema(**response.json()) before changes
 
 
 def get_files_client(user: AuthenticationUserSchema) -> FilesClient:

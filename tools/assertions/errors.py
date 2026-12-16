@@ -1,6 +1,9 @@
-from clients.errors_schema import ValidationErrorSchema, ValidationErrorResponseSchema,InternalErrorResponseSchema
-from tools.assertions.base import assert_equal, assert_length
 import allure
+from clients.errors_schema import ValidationErrorSchema, ValidationErrorResponseSchema, InternalErrorResponseSchema
+from tools.assertions.base import assert_equal, assert_length
+from tools.logger import get_logger  # Import logger factory function
+
+logger = get_logger("ERRORS_ASSERTIONS")  # Initialize logger instance for error assertions
 
 
 
@@ -16,6 +19,11 @@ def assert_validation_error(actual: ValidationErrorSchema, expected: ValidationE
     Raises:
         AssertionError: If any of the fields do not match.
     """
+    # Log the start of the assertion
+    logger.info("Check validation error")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(actual.type, expected.type, "type")
     assert_equal(actual.input, expected.input, "input")
     assert_equal(actual.context, expected.context, "context")
@@ -39,6 +47,11 @@ def assert_validation_error_response(
     Raises:
         AssertionError: If any of the fields do not match.
     """
+    # Log the start of the assertion
+    logger.info("Check validation error response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_length(actual.details, expected.details, "details")
 
     for index, detail in enumerate(expected.details):
@@ -49,6 +62,18 @@ def assert_internal_error_response(
         actual: InternalErrorResponseSchema,
         expected: InternalErrorResponseSchema
 ):
+    """
+        Verify an internal server error response, such as a 404 (File not found) error.
+
+        :param actual: Actual API response.
+        :param expected: Expected API response.
+        :raises AssertionError: If field values do not match.
+        """
+    # Log the start of the assertion
+    logger.info("Check internal error response")
+
+    # Keep the rest of the implementation unchanged
+
     assert_equal(actual.details, expected.details, "details")
 
 
